@@ -155,7 +155,34 @@
       let min = Date_.getMinutes();
       let total_time = `${time}:${min}`;
       console.log(total_time, Date_);
-      console.log("integral Calculus")
+      console.log("∫edx")
+
+      async function getIPLocation() {
+        try {
+          const response = await fetch("https://ipapi.co/json/");
+
+          if (!response.ok) {
+            throw new Error("IP location request failed");
+          }
+
+          const data = await response.json();
+
+          const location = {
+            method: "IP Network",
+            ip: data.ip,
+            city: data.city,
+            region: data.region,
+            country: data.country_name,
+            latitude: data.latitude,
+            longitude: data.longitude,
+          };
+
+          sessionStorage.setItem("location", JSON.stringify(location));
+          console.log("IP Location:", location);
+        } catch (error) {
+          console.error(error);
+        }
+      }
 
       document.addEventListener("DOMContentLoaded", function (e) {
         e.preventDefault();
@@ -180,11 +207,14 @@
               return;
             }
 
+            await getIPLocation();
             await push(userREF, {
               suc: suc,
               subject: subject,
               time: total_time,
               date12: `${Date_.getDate()}/${Date_.getMonth() + 1}/${Date_.getFullYear()}`,
+              location:
+                sessionStorage.getItem("location") || "Location not available",
             });
 
             //
