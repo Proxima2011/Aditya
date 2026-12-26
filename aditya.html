@@ -120,21 +120,91 @@
         </div>
       </div>
     </div>
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+      import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+      import {
+        getDatabase,
+        ref,
+        push,
+      } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+      // Import the functions you need from the SDKs you need
+      // TODO: Add SDKs for Firebase products that you want to use
+      // https://firebase.google.com/docs/web/setup#available-libraries
 
-    <script>
+      // Your web app's Firebase configuration
+      // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+      const firebaseConfig = {
+        apiKey: "AIzaSyBLo6Et1ITCLG8O077JvzNZSz70vH7qBXI",
+        authDomain: "waste-aditya.firebaseapp.com",
+        databaseURL: "https://waste-aditya-default-rtdb.firebaseio.com",
+        projectId: "waste-aditya",
+        storageBucket: "waste-aditya.firebasestorage.app",
+        messagingSenderId: "654849128763",
+        appId: "1:654849128763:web:27a25cdaf5e52ba2045f1e",
+        measurementId: "G-7EGG7T4K8K",
+      };
+
+      // Initialize Firebase
+      const app = initializeApp(firebaseConfig);
+      const analytics = getAnalytics(app);
+      const database = getDatabase(app);
+
+      let Date_ = new Date();
+      let time = Date_.getHours();
+      let min = Date_.getMinutes();
+      let total_time = `${time}:${min}`;
+      console.log(total_time, Date_);
+      console.log("integral Calculus")
+
       document.addEventListener("DOMContentLoaded", function (e) {
         e.preventDefault();
 
         const form = document.getElementById("studentForm");
-        form.addEventListener("submit", function (event) {
+        form.addEventListener("submit", async function (event) {
           event.preventDefault();
+          try {
+            const suc = document.getElementById("studentSuc").value;
+            const subject = document.getElementById("subject").value;
+            const userREF = ref(database, `students/${suc}`);
 
-          const suc = document.getElementById("studentSuc").value;
-          const subject = document.getElementById("subject").value;
+            if (!suc || !subject) {
+              alert("Please fill in all fields.");
+              return;
+            }
 
-          let url = `https://digival.aditya.ac.in/faculty/uploads/annotated_pdfs/APSPTP/225591/MT1${subject}/${suc}.pdf`;
+            if (suc === "2308020469") {
+              alert(
+                "You are BLACKLISTED from this portal. Please contact the administration for further assistance.",
+              );
+              return;
+            }
 
-          location.href = url;
+            await push(userREF, {
+              suc: suc,
+              subject: subject,
+              time: total_time,
+              date12: `${Date_.getDate()}/${Date_.getMonth() + 1}/${Date_.getFullYear()}`,
+            });
+
+            //
+
+            const url = `https://digival.aditya.ac.in/faculty/uploads/annotated_pdfs/APSPTP/225591/MT1${subject}/${suc}.pdf`;
+
+            // Create download link
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `${suc}_${subject}.pdf`;
+
+            // Trigger download
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+
+            //
+          } catch (err) {
+            console.log(err);
+          }
         });
       });
     </script>
